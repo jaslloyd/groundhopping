@@ -775,6 +775,20 @@ const GROUNDS = [
         "photos": [
           "2026-11-28-greenhills-greenpark-fc-greystones-united-afc-1.jpg"
         ]
+      },
+      {
+        "title": "Greenhills Greenpark FC vs Lucan United FC",
+        "date": "2026-11-29",
+        "score": "6–0",
+        "competition": "LSL Premier Sunday",
+        "caption": "Greenhills Greenpark FC 6–0 Lucan United FC – Greenhills Park, 29 Nov 2026.",
+        "clubs": [
+          "Greenhills Greenpark FC",
+          "Lucan United FC"
+        ],
+        "photos": [
+          "2026-11-29-greenhills-greenpark-fc-lucan-united-fc-1.jpg"
+        ]
       }
     ]
   },
