@@ -506,6 +506,20 @@ const GROUNDS = [
         "photos": [
           "2026-11-25-sacred-heart-fc-ballyfermot-united-1.jpg"
         ]
+      },
+      {
+        "title": "Kingswood Castle FC vs Confey FC",
+        "date": "2026-12-03",
+        "score": "3–1",
+        "competition": "LSL Division 3 Saturday",
+        "caption": "Kingswood Castle FC 3–1 Confey FC – Sacred Heart FC, Kiltipper, Tallaght, 3 Dec 2026.",
+        "clubs": [
+          "Confey FC",
+          "Kingswood Castle FC"
+        ],
+        "photos": [
+          "2026-12-03-kingswood-castle-fc-confey-fc-1.jpg"
+        ]
       }
     ]
   },
