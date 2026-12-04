@@ -1035,6 +1035,7 @@ const GROUNDS = [
         "date": "2026-11-15",
         "score": "6–1",
         "competition": "FAI Junior Cup",
+        "side": "Sunday",
         "caption": "Eagles FC 6–1 Greenhills Greenpark FC – St Catherine's Park, Lucan, 15 Nov 2026.",
         "clubs": [
           "Eagles FC",
@@ -1056,6 +1057,7 @@ const GROUNDS = [
         "date": "2026-11-20",
         "score": "3–0",
         "competition": "LSL Charlie Cahill Cup",
+        "side": "Sunday",
         "caption": "Kilbarrack United 3–0 UCD – Greendale Road, Kilbarrack, 20 Nov 2026.",
         "clubs": [
           "Kilbarrack United",
