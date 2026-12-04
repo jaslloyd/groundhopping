@@ -202,17 +202,18 @@ const GROUNDS = [
     "name": "Dublin 15",
     "lat": 53.38346,
     "lon": -6.33462,
-    "club": null,
+    "club": "Leinster Senior League Selection",
     "games": [
       {
         "title": "Leinster Senior League Selection vs Ireland Selection",
         "date": "2026-04-01",
         "competition": "Representative match",
         "caption": "Leinster Senior League Selection vs Ireland Selection – representative match, Dublin 15, 1 Apr 2026.",
-        "clubs": [],
-        "tags": [
+        "clubs": [
           "Ireland Selection",
-          "Leinster Senior League Selection",
+          "Leinster Senior League Selection"
+        ],
+        "tags": [
           "Representative match"
         ],
         "photos": [
