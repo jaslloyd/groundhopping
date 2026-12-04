@@ -1013,6 +1013,7 @@ const GROUNDS = [
         "date": "2026-11-13",
         "score": "6–2",
         "competition": "FAI Intermediate Cup",
+        "side": "Sunday",
         "caption": "St Mochta's FC 6–2 Greystones United AFC (aet) – Porterstown Road, Clonsilla, 13 Nov 2026.",
         "clubs": [
           "Greystones United AFC",
