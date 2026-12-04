@@ -73,10 +73,10 @@ const recordHtml = (club, clubGames = gamesByClub[club], label = "") => {
 const SIDES = ["Saturday", "Sunday"];
 const sideOf = (game) => game.side ?? SIDES.find((day) => game.competition?.includes(day)) ?? null;
 
-// A club's record on its card: one line normally, or a line per side when I've seen more than one
-// of its teams, with any game that can't be put to a side (a cup game) on an "Other" line.
-const clubRecordHtml = (club) => {
-  const clubGames = gamesByClub[club];
+// A club's record across some of its games (all of them by default): one line normally, or a line
+// per side when more than one of its teams played in them, with any game that can't be put to a
+// side (a cup game) on an "Other" line.
+const clubRecordHtml = (club, clubGames = gamesByClub[club]) => {
   const sides = SIDES.filter((day) => clubGames.some((game) => sideOf(game) === day));
   if (sides.length < 2) return recordHtml(club);
   const lines = [
@@ -220,7 +220,7 @@ const mapsUrl = (ground) => `https://www.google.com/maps/search/?api=1&query=${g
 // Each game is a compact row, thumbnail beside the details, so a ground I keep going back to
 // doesn't need a popup taller than the map.
 const popupHtml = (ground, gamesShown, club, sharedWith = []) => {
-  const record = club && gamesShown.length > 1 ? recordHtml(club, gamesShown) : "";
+  const record = club && gamesShown.length > 1 ? clubRecordHtml(club, gamesShown) : "";
   return `<b>${ground.name}</b>${record ? `<div class="popup-record">${club} ${record}</div>` : ""}` +
     (sharedWith.length ? `<div class="popup-shared">Also home to ${sharedWith.join(" and ")}</div>` : "") +
     `<a class="maps-link" href="${mapsUrl(ground)}" target="_blank" rel="noopener">Open in Google Maps ↗</a><ul class="popup-games">${gamesShown

@@ -557,6 +557,9 @@ body {
 /* The pin's club's W-D-L at this ground; the popup stays white in dark mode, so fixed colours */
 .popup-record { margin-top: 2px; color: #5d6b62; font-size: 12px; }
 .popup-record .club-record { margin-left: 4px; }
+/* Split by side, the lines sit under the club name instead of beside it */
+.popup-record .club-records { align-items: flex-start; gap: 2px; margin-top: 2px; }
+.popup-record .club-records .club-record { margin-left: 0; }
 /* At a shared ground: the other clubs whose pins sit beside this one */
 .popup-shared { margin-top: 2px; color: #5d6b62; font-size: 12px; }
 .leaflet-popup-content .maps-link { display: inline-block; margin-top: 4px; color: #1f7a4a; font-size: 12px; }
