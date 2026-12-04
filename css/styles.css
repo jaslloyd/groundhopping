@@ -562,7 +562,7 @@ body {
 .popup-record .club-records .club-record { margin-left: 0; }
 /* At a shared ground: the other clubs whose pins sit beside this one */
 .popup-shared { margin-top: 2px; color: #5d6b62; font-size: 12px; }
-.leaflet-popup-content .maps-link { display: inline-block; margin-top: 4px; color: #1f7a4a; font-size: 12px; }
+.leaflet-popup-content .maps-link { display: block; width: fit-content; margin-top: 4px; color: #1f7a4a; font-size: 12px; }
 .popup-record .w { color: #1f7a4a; }
 .popup-record .d { color: #5d6b62; }
 .popup-record .l { color: #c4533d; }
