@@ -444,6 +444,7 @@ const GROUNDS = [
         "time": "13:22",
         "score": "1–4",
         "competition": "LSL Noel Ryan Cup",
+        "side": "Saturday",
         "caption": "Dublin Bus FC 1–4 Blackrock College AFC – Inchicore, 24 Oct 2026.",
         "clubs": [
           "Blackrock College AFC",
