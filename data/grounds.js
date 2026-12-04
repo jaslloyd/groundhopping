@@ -1119,5 +1119,28 @@ const GROUNDS = [
         ]
       }
     ]
+  },
+  {
+    "name": "Pearse Park, Crumlin",
+    "lat": 53.32393,
+    "lon": -6.31477,
+    "games": [
+      {
+        "title": "Crumlin United FC vs St Francis FC",
+        "date": "2026-12-04",
+        "score": "2–0",
+        "competition": "FAI Intermediate Cup",
+        "side": "Sunday",
+        "caption": "Crumlin United FC 2–0 St Francis FC – Pearse Park, Crumlin, 4 Dec 2026.",
+        "clubs": [
+          "Crumlin United FC",
+          "St Francis FC"
+        ],
+        "photos": [
+          "2026-12-04-crumlin-united-fc-st-francis-fc-1.jpg",
+          "2026-12-04-crumlin-united-fc-st-francis-fc-2.jpg"
+        ]
+      }
+    ]
   }
 ];

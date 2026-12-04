@@ -14,6 +14,7 @@ const CRESTS = {
   "Cherry Orchard FC": "crests/cherry-orchard-fc.png",
   "Collinstown FC": "crests/collinstown-fc.png",
   "Confey FC": "crests/confey-fc.png",
+  "Crumlin United FC": "crests/crumlin-united-fc.png",
   "Drogheda United": "crests/drogheda-united.png",
   "Dublin Bus FC": "crests/dublin-bus-fc.png",
   "Dublin University FC": "crests/dublin-university-fc.png",
