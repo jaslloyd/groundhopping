@@ -5,7 +5,8 @@
 // a selection side.
 // Each game: title ("Home vs Away"), date (YYYY-MM-DD), optional time ("14:32", local time of my
 // first photo; only needed to order two games on the same day), optional score ("2–2", home first),
-// optional competition (league or cup, from Final Whistle), caption, clubs (the teams that played)
+// optional competition (league or cup, from Final Whistle), optional side ("Saturday" or "Sunday",
+// for a cup game or friendly when I know which of a club's teams played; a league says it), caption, clubs (the teams that played)
 // and optional tags (anything else keyworded in Photos: the competition type, places, people).
 const GROUNDS = [
   {

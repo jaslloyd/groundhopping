@@ -263,6 +263,10 @@ body {
 .club-record .w { color: var(--pitch); }
 .club-record .d { color: var(--muted); }
 .club-record .l { color: #e0735f; }
+/* A club with a Saturday and a Sunday side gets a record line for each */
+.club-records { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.club-records .club-record { letter-spacing: .02em; white-space: nowrap; }
+.club-record .side { color: var(--muted); text-transform: uppercase; }
 
 /* Expanded list of a club's games, inserted after the selected club's row */
 .club-games {
