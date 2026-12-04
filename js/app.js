@@ -108,14 +108,17 @@ for (const game of games) {
 
 const clubCount = new Set(games.flatMap((game) => game.clubs)).size;
 
-// The club whose crest a ground gets on the map, in the same order as GROUNDS.
-// Plenty of these pitches are council or school grounds that several clubs play out of, so this
-// isn't "whose ground it is" - it's the club I've most often watched host there, with the most
-// recent game breaking a tie. Working it out from the games means it follows them: see a new
-// club host at a shared ground often enough and the pin changes by itself.
-// A ground can set "club" to overrule it, or to null for a plain numbered pin at a neutral venue.
-const groundClubs = GROUNDS.map((ground) => {
-  if ("club" in ground) return ground.club;
+// The pins each ground gets on the map, in the same order as GROUNDS: one per club I've watched
+// host there, each with that club's crest and its home games. Plenty of these pitches are council
+// or school grounds that several clubs play out of, so a shared ground gets a pin per club side by
+// side rather than one club standing in for all of them. The club I've seen host most comes
+// first, with the most recent game breaking a tie, and it also takes any game with no home club
+// to match (a short name like "St Pats"). Working it out from the games means it follows them:
+// see a new club host at a ground and it gets its own pin by itself.
+// A ground can set "club" to give it one pin with that crest, or null for one plain numbered pin
+// at a neutral venue, holding all its games either way.
+const groundPins = GROUNDS.map((ground, groundIndex) => {
+  if ("club" in ground) return [{ groundIndex, club: ground.club, games: ground.games }];
 
   const seen = new Map(); // club -> games watched hosting here, newest game first within each
   for (const game of [...ground.games].sort(newestFirst)) {
@@ -123,8 +126,18 @@ const groundClubs = GROUNDS.map((ground) => {
     if (club) seen.set(club, (seen.get(club) ?? 0) + 1);
   }
   // Map keeps insertion order, so an equal count leaves the most recently seen club in front.
-  return [...seen.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const hosts = [...seen.entries()].sort((a, b) => b[1] - a[1]).map(([club]) => club);
+  if (!hosts.length) return [{ groundIndex, club: null, games: ground.games }];
+
+  return hosts.map((club) => ({
+    groundIndex,
+    club,
+    games: ground.games.filter((game) => (homeClub(game) ?? hosts[0]) === club),
+  }));
 });
+
+// The clubs with a pin at each ground, for the Clubs tab's home grounds.
+const groundClubs = groundPins.map((pins) => pins.map((pin) => pin.club).filter(Boolean));
 
 // ---------- Map ----------
 
@@ -142,7 +155,11 @@ L.tileLayer(TILES, { maxZoom: darkMode ? 16 : 19, attribution: "Tiles &copy; Esr
 // plain numbered pin, and so does a club with no crest file, falling back to its initials badge.
 // Crests are busy at this size and read as colour rather than detail, which is the point - it's
 // the variety that tells the grounds apart at a glance. The popup still names the ground.
-const pinIcon = (count, club = null, highlighted = false) => {
+// A shared ground's pins sit in a row centred on the ground, `shift` pixels apart; a pixel offset
+// rather than a nudge to the coordinates, so they stay side by side at every zoom.
+const PIN_SPACING = 44; // a 36px crest, plus room for the count badge poking out of its corner
+
+const pinIcon = (count, club = null, highlighted = false, shift = 0) => {
   // A crest pin is one size: the badge marks a repeat ground, so it needs no size bump too, and
   // 38px keeps the pins from crowding each other across Dublin. A plain pin still grows instead.
   const size = club ? 36 : count > 1 ? 30 : 24;
@@ -160,7 +177,15 @@ const pinIcon = (count, club = null, highlighted = false) => {
       `<div class="pin${club ? " crest" : ""}${highlighted ? " highlighted" : ""}" ` +
       `style="width:${size}px;height:${size}px">${inside}${badge}</div>`,
     iconSize: [size, size],
+    iconAnchor: [size / 2 - shift, size / 2],
+    popupAnchor: [shift, 0], // the popup's tip points at this pin, not the middle of the row
   });
+};
+
+// Where a pin sits in its ground's row: 0 for a ground with one pin.
+const pinShift = (pin) => {
+  const row = groundPins[pin.groundIndex];
+  return (row.indexOf(pin) - (row.length - 1) / 2) * PIN_SPACING;
 };
 
 // Google Maps at the ground's own coordinates: a lot of these are council or school pitches
@@ -169,11 +194,13 @@ const mapsUrl = (ground) => `https://www.google.com/maps/search/?api=1&query=${g
 
 // The popup names the ground and, once I've seen more than one game there, gives the pin's club's
 // record at it: the home club normally, or the picked club while the map is filtered to one.
+// At a shared ground it lists only that pin's games and says who else plays there.
 // Each game is a compact row, thumbnail beside the details, so a ground I keep going back to
 // doesn't need a popup taller than the map.
-const popupHtml = (ground, gamesShown, club) => {
+const popupHtml = (ground, gamesShown, club, sharedWith = []) => {
   const record = club && gamesShown.length > 1 ? recordHtml(club, gamesShown) : "";
   return `<b>${ground.name}</b>${record ? `<div class="popup-record">${club} ${record}</div>` : ""}` +
+    (sharedWith.length ? `<div class="popup-shared">Also home to ${sharedWith.join(" and ")}</div>` : "") +
     `<a class="maps-link" href="${mapsUrl(ground)}" target="_blank" rel="noopener">Open in Google Maps ↗</a><ul class="popup-games">${gamesShown
     .map(
       (game) =>
@@ -184,12 +211,30 @@ const popupHtml = (ground, gamesShown, club) => {
     .join("")}</ul>`;
 };
 
-// One marker per ground, in the same order as GROUNDS.
-const markers = GROUNDS.map((ground, groundIndex) =>
-  L.marker([ground.lat, ground.lon], { icon: pinIcon(ground.games.length, groundClubs[groundIndex]) })
-    .bindPopup(popupHtml(ground, ground.games, groundClubs[groundIndex]))
-    .addTo(map)
-);
+// A pin as it is with every ground showing: its club's crest, its games, its place in the row.
+const pinIconFor = (pin) => pinIcon(pin.games.length, pin.club, false, pinShift(pin));
+const pinPopupFor = (pin) =>
+  popupHtml(
+    GROUNDS[pin.groundIndex],
+    pin.games,
+    pin.club,
+    groundClubs[pin.groundIndex].filter((club) => club !== pin.club)
+  );
+
+// One marker per pin, kept on the pin, plus a flat list of them all.
+for (const pin of groundPins.flat()) {
+  const ground = GROUNDS[pin.groundIndex];
+  pin.marker = L.marker([ground.lat, ground.lon], { icon: pinIconFor(pin) }).bindPopup(pinPopupFor(pin)).addTo(map);
+}
+const markers = groundPins.flat().map((pin) => pin.marker);
+
+// The marker on show for a game, or for a ground when there's no game: the pin of the club that
+// hosted it at a shared ground, or the ground's one pin while the map is filtered to a club.
+const markerFor = (groundIndex, game = null) => {
+  const pins = groundPins[groundIndex];
+  if (selectedClub || !game) return pins[0].marker;
+  return (pins.find((pin) => pin.games.includes(game)) ?? pins[0]).marker;
+};
 
 // A ground with lots of games makes a popup taller than the map, most of all on phones where
 // the map is only 55vh. Cap it to fit (leaving room for the tip and pan padding) so the list
@@ -212,8 +257,8 @@ map.fitBounds(allGroundsBounds);
 // lands with the marker centred, leaving the top of a tall popup above the map. Updating it once
 // the fly lands re-runs that pan from where the map actually ended up. It waits for zoomend, not
 // moveend: the popup's own pan fires a moveend part way through the fly.
-const flyToGround = (groundIndex) => {
-  const marker = markers[groundIndex];
+const flyToGround = (groundIndex, game = null) => {
+  const marker = markerFor(groundIndex, game);
   map.flyTo(marker.getLatLng(), 15, { duration: 0.8 });
   marker.openPopup();
   map.once("zoomend", () => {
@@ -281,7 +326,9 @@ function filterMapToClub(club) {
 
   GROUNDS.forEach((ground, i) => {
     const clubGames = gamesByClub[club].filter((game) => game.groundIndex === i);
-    const marker = markers[i];
+    // A shared ground's other pins go: filtered, each ground is one pin holding this club's games.
+    const [{ marker }, ...others] = groundPins[i];
+    others.forEach((pin) => pin.marker.remove());
     if (clubGames.length === 0) {
       marker.remove();
       return;
@@ -312,11 +359,11 @@ function showAllGrounds() {
   selectedClub = null;
   syncUrlAndTitle();
   showAllControl.remove();
-  GROUNDS.forEach((ground, i) => {
-    markers[i].setIcon(pinIcon(ground.games.length, groundClubs[i]));
-    markers[i].setPopupContent(popupHtml(ground, ground.games, groundClubs[i]));
-    markers[i].addTo(map);
-  });
+  for (const pin of groundPins.flat()) {
+    pin.marker.setIcon(pinIconFor(pin));
+    pin.marker.setPopupContent(pinPopupFor(pin));
+    pin.marker.addTo(map);
+  }
   map.flyToBounds(allGroundsBounds, { duration: 0.8 });
 }
 
@@ -353,7 +400,7 @@ function renderGames() {
       currentMonth = month;
     }
     html += `
-      <button class="game" data-ground="${game.groundIndex}">
+      <button class="game" data-ground="${game.groundIndex}" data-game="${game.id}">
         <span class="game-date">${shortDate(game.date)}</span>
         <span>
           <span class="game-title">${matchLabel(game)}</span><br>
@@ -367,7 +414,7 @@ function renderGames() {
 
 gamesPanel.addEventListener("click", (event) => {
   const button = event.target.closest(".game");
-  if (button) flyToGround(Number(button.dataset.ground));
+  if (button) flyToGround(Number(button.dataset.ground), games[button.dataset.game]);
 });
 
 // ---------- Clubs tab ----------
@@ -471,15 +518,15 @@ function showClubGames(card) {
 
   const panel = document.createElement("div");
   panel.className = "club-games";
-  // The grounds where the map pin wears this club's crest, i.e. where I've seen them at home.
-  const homeGrounds = GROUNDS.filter((_, i) => groundClubs[i] === club);
+  // The grounds where a map pin wears this club's crest, i.e. where I've seen them at home.
+  const homeGrounds = GROUNDS.filter((_, i) => groundClubs[i].includes(club));
   const homeLine = homeGrounds.length
     ? `<div class="club-home">${homeGrounds.length > 1 ? "Home grounds" : "Home ground"}: ${homeGrounds
         .map((ground) => `<a href="${mapsUrl(ground)}" target="_blank" rel="noopener">${ground.name} ↗</a>`)
         .join(", ")}</div>`
     : "";
   panel.innerHTML = `<b>${club}</b>${homeLine}<ul>${gamesByClub[club]
-    .map((game) => `<li data-ground="${game.groundIndex}">${shortDate(game.date)} ${game.date.slice(0, 4)} · ${matchLabel(game)} <span class="game-ground">(${venueLine(game)})</span></li>`)
+    .map((game) => `<li data-ground="${game.groundIndex}" data-game="${game.id}">${shortDate(game.date)} ${game.date.slice(0, 4)} · ${matchLabel(game)} <span class="game-ground">(${venueLine(game)})</span></li>`)
     .join("")}</ul>`;
   items[rowEnd].after(panel);
 }
@@ -487,7 +534,7 @@ function showClubGames(card) {
 clubsPanel.addEventListener("click", (event) => {
   const gameItem = event.target.closest(".club-games li");
   if (gameItem) {
-    flyToGround(Number(gameItem.dataset.ground));
+    flyToGround(Number(gameItem.dataset.ground), games[gameItem.dataset.game]);
     return;
   }
 
@@ -625,7 +672,7 @@ const monthStrip = () => {
 };
 
 const recordRow = (label, { game, home, away }, note) => `
-  <li data-ground="${game.groundIndex}" tabindex="0" role="button">
+  <li data-ground="${game.groundIndex}" data-game="${game.id}" tabindex="0" role="button">
     <span class="record-label">${label}</span>
     <span class="record-game">${matchLabel(game)}</span>
     <span class="record-note">${note(home, away)}</span>
@@ -677,7 +724,7 @@ const flyFromNumbers = (event) => {
   const row = event.target.closest("[data-ground]");
   if (!row || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
   event.preventDefault();
-  flyToGround(Number(row.dataset.ground));
+  flyToGround(Number(row.dataset.ground), games[row.dataset.game]);
 };
 numbersPanel.addEventListener("click", flyFromNumbers);
 numbersPanel.addEventListener("keydown", flyFromNumbers);
@@ -793,7 +840,7 @@ if (sharedCard) {
 const sharedSlug = shared.get("game")?.toLowerCase();
 const sharedGame = sharedSlug && games.find((game) => gameSlug(game) === sharedSlug);
 if (sharedGame) {
-  if (!sharedCard) flyToGround(sharedGame.groundIndex);
+  if (!sharedCard) flyToGround(sharedGame.groundIndex, sharedGame);
   if (sharedGame.photos?.length) openPhotos(sharedGame);
 }
 

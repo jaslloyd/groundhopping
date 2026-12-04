@@ -1,7 +1,8 @@
 // Every ground I've been to, with the games I saw there.
-// A ground's map pin shows the crest of the club I've most often watched host there, worked out
-// from the games, so it normally needs nothing here. Set "club" to overrule that, or to null for
-// a plain numbered pin where no one is really at home: a neutral venue or a selection side.
+// A ground gets a map pin for each club I've watched host there, side by side when it's shared,
+// worked out from the games, so it normally needs nothing here. Set "club" for a single pin with
+// that crest, or null for a plain numbered pin where no one is really at home: a neutral venue or
+// a selection side.
 // Each game: title ("Home vs Away"), date (YYYY-MM-DD), optional time ("14:32", local time of my
 // first photo; only needed to order two games on the same day), optional score ("2–2", home first),
 // optional competition (league or cup, from Final Whistle), caption, clubs (the teams that played)
