@@ -56,12 +56,34 @@ const resultFor = (game, club) => {
 };
 
 // "3W 1D 2L" for a club across some of its games, from the ones with a score; empty when none had one.
-const recordHtml = (club, clubGames = gamesByClub[club]) => {
+const recordHtml = (club, clubGames = gamesByClub[club], label = "") => {
   const results = clubGames.map((game) => resultFor(game, club)).filter(Boolean);
   if (!results.length) return "";
   const count = (r) => results.filter((result) => result === r).length;
-  return `<span class="club-record" title="Won ${count("W")}, drew ${count("D")}, lost ${count("L")}">` +
+  const what = label ? `${label}: won` : "Won";
+  return `<span class="club-record" title="${what} ${count("W")}, drew ${count("D")}, lost ${count("L")}">` +
+    (label ? `<span class="side">${label}</span> ` : "") +
     ["W", "D", "L"].map((r) => `<span class="${r.toLowerCase()}">${count(r)}${r}</span>`).join(" ") + "</span>";
+};
+
+// Which of a club's teams played: plenty of clubs run a Saturday side and a Sunday side, and they're
+// different teams with different records. A league's name says its day ("LSL Senior 1A Sunday"),
+// and going up or down a division doesn't change it. Cups and friendlies don't say, so a game can
+// set "side" itself; otherwise it's null.
+const SIDES = ["Saturday", "Sunday"];
+const sideOf = (game) => game.side ?? SIDES.find((day) => game.competition?.includes(day)) ?? null;
+
+// A club's record across some of its games (all of them by default): one line normally, or a line
+// per side when more than one of its teams played in them, with any game that can't be put to a
+// side (a cup game) on an "Other" line.
+const clubRecordHtml = (club, clubGames = gamesByClub[club]) => {
+  const sides = SIDES.filter((day) => clubGames.some((game) => sideOf(game) === day));
+  if (sides.length < 2) return recordHtml(club);
+  const lines = [
+    ...sides.map((day) => recordHtml(club, clubGames.filter((game) => sideOf(game) === day), day.slice(0, 3))),
+    recordHtml(club, clubGames.filter((game) => !sideOf(game)), "Other"),
+  ].filter(Boolean);
+  return `<span class="club-records">${lines.join("")}</span>`;
 };
 
 // A stable colour per club name, so placeholders don't change between visits.
@@ -198,7 +220,7 @@ const mapsUrl = (ground) => `https://www.google.com/maps/search/?api=1&query=${g
 // Each game is a compact row, thumbnail beside the details, so a ground I keep going back to
 // doesn't need a popup taller than the map.
 const popupHtml = (ground, gamesShown, club, sharedWith = []) => {
-  const record = club && gamesShown.length > 1 ? recordHtml(club, gamesShown) : "";
+  const record = club && gamesShown.length > 1 ? clubRecordHtml(club, gamesShown) : "";
   return `<b>${ground.name}</b>${record ? `<div class="popup-record">${club} ${record}</div>` : ""}` +
     (sharedWith.length ? `<div class="popup-shared">Also home to ${sharedWith.join(" and ")}</div>` : "") +
     `<a class="maps-link" href="${mapsUrl(ground)}" target="_blank" rel="noopener">Open in Google Maps ↗</a><ul class="popup-games">${gamesShown
@@ -437,7 +459,7 @@ function renderClubs() {
       ${crestHtml(club)}
       <span class="club-name">${club}</span>
       <span class="club-count">${plural(gamesByClub[club].length, "game")}</span>
-      ${recordHtml(club)}
+      ${clubRecordHtml(club)}
     </button>`).join("");
 
   const found = clubNames.filter((club) => CRESTS[club]).length;

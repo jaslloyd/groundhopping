@@ -5,7 +5,8 @@
 // a selection side.
 // Each game: title ("Home vs Away"), date (YYYY-MM-DD), optional time ("14:32", local time of my
 // first photo; only needed to order two games on the same day), optional score ("2–2", home first),
-// optional competition (league or cup, from Final Whistle), caption, clubs (the teams that played)
+// optional competition (league or cup, from Final Whistle), optional side ("Saturday" or "Sunday",
+// for a cup game or friendly when I know which of a club's teams played; a league says it), caption, clubs (the teams that played)
 // and optional tags (anything else keyworded in Photos: the competition type, places, people).
 const GROUNDS = [
   {
@@ -1034,6 +1035,7 @@ const GROUNDS = [
         "date": "2026-11-15",
         "score": "6–1",
         "competition": "FAI Junior Cup",
+        "side": "Sunday",
         "caption": "Eagles FC 6–1 Greenhills Greenpark FC – St Catherine's Park, Lucan, 15 Nov 2026.",
         "clubs": [
           "Eagles FC",
@@ -1055,6 +1057,7 @@ const GROUNDS = [
         "date": "2026-11-20",
         "score": "3–0",
         "competition": "LSL Charlie Cahill Cup",
+        "side": "Sunday",
         "caption": "Kilbarrack United 3–0 UCD – Greendale Road, Kilbarrack, 20 Nov 2026.",
         "clubs": [
           "Kilbarrack United",
