@@ -444,6 +444,7 @@ const GROUNDS = [
         "time": "13:22",
         "score": "1–4",
         "competition": "LSL Noel Ryan Cup",
+        "side": "Saturday",
         "caption": "Dublin Bus FC 1–4 Blackrock College AFC – Inchicore, 24 Oct 2026.",
         "clubs": [
           "Blackrock College AFC",
@@ -1012,6 +1013,7 @@ const GROUNDS = [
         "date": "2026-11-13",
         "score": "6–2",
         "competition": "FAI Intermediate Cup",
+        "side": "Sunday",
         "caption": "St Mochta's FC 6–2 Greystones United AFC (aet) – Porterstown Road, Clonsilla, 13 Nov 2026.",
         "clubs": [
           "Greystones United AFC",
