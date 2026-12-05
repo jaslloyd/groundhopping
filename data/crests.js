@@ -26,6 +26,7 @@ const CRESTS = {
   "Greystones United AFC": "crests/greystones-united-afc.png",
   "Hartstown Huntstown": "crests/hartstown-huntstown.png",
   "Home Farm FC": "crests/home-farm-fc.png",
+  "Hyde Park FC": "crests/hyde-park-fc.png",
   "Inchicore Athletic FC": "crests/inchicore-athletic-fc.png",
   "Ireland Selection": "crests/ireland-selection.png",
   "Kilbarrack United": "crests/kilbarrack-united.png",

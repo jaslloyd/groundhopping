@@ -807,6 +807,21 @@ const GROUNDS = [
         "photos": [
           "2026-11-29-greenhills-greenpark-fc-lucan-united-fc-1.jpg"
         ]
+      },
+      {
+        "title": "Greenhills Greenpark FC vs Hyde Park FC",
+        "date": "2026-12-05",
+        "score": "0–3",
+        "competition": "LSL Division 3C Saturday",
+        "caption": "Greenhills Greenpark FC 0–3 Hyde Park FC – Greenhills Park, 5 Dec 2026.",
+        "clubs": [
+          "Greenhills Greenpark FC",
+          "Hyde Park FC"
+        ],
+        "photos": [
+          "2026-12-05-greenhills-greenpark-fc-hyde-park-fc-1.jpg",
+          "2026-12-05-greenhills-greenpark-fc-hyde-park-fc-2.jpg"
+        ]
       }
     ]
   },
