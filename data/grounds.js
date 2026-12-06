@@ -1062,6 +1062,22 @@ const GROUNDS = [
         "photos": [
           "2026-11-15-eagles-fc-greenhills-greenpark-fc-1.jpg"
         ]
+      },
+      {
+        "title": "Eagles FC vs Lusk United AFC",
+        "date": "2026-12-06",
+        "score": "5–1",
+        "competition": "FAI Junior Cup",
+        "side": "Sunday",
+        "caption": "Eagles FC 5–1 Lusk United AFC – St Catherine's Park, Lucan, 6 Dec 2026.",
+        "clubs": [
+          "Eagles FC",
+          "Lusk United AFC"
+        ],
+        "photos": [
+          "2026-12-06-eagles-fc-lusk-united-afc-1.jpg",
+          "2026-12-06-eagles-fc-lusk-united-afc-2.jpg"
+        ]
       }
     ]
   },
