@@ -226,9 +226,10 @@ const popupHtml = (ground, gamesShown, club, sharedWith = []) => {
     `<a class="maps-link" href="${mapsUrl(ground)}" target="_blank" rel="noopener">Open in Google Maps ↗</a><ul class="popup-games">${gamesShown
     .map(
       (game) =>
-        `<li>${thumbHtml(game) || `<span class="thumb empty"></span>`}<div>` +
+        `<li data-game="${game.id}">${thumbHtml(game) || `<span class="thumb empty"></span>`}<div>` +
         `<small>${shortDate(game.date)} ${game.date.slice(0, 4)}${game.competition ? ` · ${game.competition}` : ""}</small>` +
-        `<div class="popup-match">${matchLabel(game)}</div></div></li>`
+        `<div class="popup-match">${matchLabel(game)}</div>` +
+        `<button type="button" class="share-game">Share this game</button></div></li>`
     )
     .join("")}</ul>`;
 };
@@ -266,11 +267,54 @@ const fitPopupsToMap = () => {
   markers.forEach((marker) => {
     const popup = marker.getPopup();
     popup.options.maxHeight = maxHeight;
-    if (popup.isOpen()) popup.update();
+    if (!popup.isOpen()) return;
+    popup.update();
+    highlightSelectedGame(); // updating rebuilds the content
   });
 };
 fitPopupsToMap();
 map.on("resize", fitPopupsToMap);
+
+// A popup's games are marked as it opens. Closing it (or opening another, which closes it
+// first) lets go of the picked game, so the link stops pointing at something not on screen.
+map.on("popupopen", highlightSelectedGame);
+map.on("popupclose", () => {
+  if (selectedGame) selectGame(null);
+});
+
+// Share the picked game's link. On a phone that's the share sheet, which matters most added to
+// the home screen, where there's no address bar to copy from; elsewhere it goes on the clipboard.
+async function shareGame(game, button) {
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({ game: gameSlug(game) });
+  const link = url.href;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: matchLabel(game), url: link });
+    } catch {
+      // Dismissing the share sheet throws; nothing to do.
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    button.textContent = "Link copied";
+  } catch {
+    button.textContent = "Couldn't copy, use the address bar";
+  }
+  setTimeout(() => (button.textContent = "Share this game"), 2000);
+}
+
+// Tapping a game in a popup picks it; its share button shares it. Leaflet rebuilds a popup's
+// content each time it opens, so listen on the map rather than the rows.
+map.getContainer().addEventListener("click", (event) => {
+  const row = event.target.closest(".popup-games li");
+  if (!row) return;
+  const game = games[row.dataset.game];
+  const share = event.target.closest(".share-game");
+  if (share) shareGame(game, share);
+  else if (game !== selectedGame) selectGame(game);
+});
 
 const allGroundsBounds = L.featureGroup(markers).getBounds().pad(0.1);
 map.fitBounds(allGroundsBounds);
@@ -283,8 +327,14 @@ const flyToGround = (groundIndex, game = null) => {
   const marker = markerFor(groundIndex, game);
   map.flyTo(marker.getLatLng(), 15, { duration: 0.8 });
   marker.openPopup();
+  // After opening, as opening closes any other popup and that drops the game picked before.
+  selectGame(game);
   map.once("zoomend", () => {
-    if (marker.isPopupOpen()) marker.getPopup().update();
+    if (!marker.isPopupOpen()) return;
+    // Updating rebuilds the popup's content, so the picked game needs marking again.
+    marker.getPopup().update();
+    highlightSelectedGame();
+    scrollSelectedIntoPopup();
   });
   scrollToMapOnPhones();
 };
@@ -301,32 +351,68 @@ const gameSlug = (game) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-// What the address bar is pointing at: the tab showing, a filtered club, open photos.
+// What the address bar is pointing at: the tab showing, a filtered club, the picked game and
+// whether its photos are open.
 const DEFAULT_TAB = "games";
 let activeTab = DEFAULT_TAB;
 let selectedClub = null;
+let selectedGame = null;
 let openGame = null;
+
+// Every row that stands for a game: the games list, a club's games, the records and the open
+// popup. (Thumbnails carry data-game too, but they aren't rows.)
+const GAME_ROWS = ".game, .club-games li, .records li, .popup-games li";
+
+// Mark the picked game wherever it's listed. Popups and a club's games are rebuilt as they
+// open, so this runs again each time one does.
+function highlightSelectedGame() {
+  document.querySelectorAll(`:is(${GAME_ROWS}).current`).forEach((row) => {
+    row.classList.remove("current");
+    row.removeAttribute("aria-current");
+  });
+  if (!selectedGame) return;
+  document.querySelectorAll(`:is(${GAME_ROWS})[data-game="${selectedGame.id}"]`).forEach((row) => {
+    row.classList.add("current");
+    row.setAttribute("aria-current", "true");
+  });
+}
+
+// A ground I keep going back to has a popup that scrolls, so bring the picked game into view.
+function scrollSelectedIntoPopup() {
+  document.querySelector(".popup-games li.current")?.scrollIntoView({ block: "nearest" });
+}
+
+function selectGame(game) {
+  selectedGame = game;
+  highlightSelectedGame();
+  scrollSelectedIntoPopup();
+  syncUrlAndTitle();
+}
 
 // "grounds" -> "Grounds", from the tab's own button so there's one source of truth.
 const tabLabel = (tab) => document.querySelector(`.tabs button[data-tab="${tab}"]`)?.textContent ?? tab;
 
 // Keep the view in the address bar (?tab=grounds, ?club=Glenville%20FC,
-// ?game=2026-04-15-glenville-fc-vs-templeogue-united-fc) so any of it can be shared, and put
-// whatever is in front in the tab title.
+// ?game=2026-04-15-glenville-fc-vs-templeogue-united-fc, &photo=2 while its photos are open)
+// so any of it can be shared, and put whatever is in front in the tab title.
 function syncUrlAndTitle() {
   // A club can only be picked on the Clubs tab, so ?club= already says which tab that is, and
   // the Games tab is where the page starts. Neither needs a ?tab= as well.
   const tabInUrl = activeTab !== DEFAULT_TAB && !selectedClub ? activeTab : null;
 
+  // Open photos win over the picked game: a thumbnail opens them without picking anything.
+  const game = openGame ?? selectedGame;
+  const photo = openGame && viewing.index + 1;
+
   const url = new URL(location.href);
-  for (const [key, value] of [["tab", tabInUrl], ["club", selectedClub], ["game", openGame && gameSlug(openGame)]]) {
+  for (const [key, value] of [["tab", tabInUrl], ["club", selectedClub], ["game", game && gameSlug(game)], ["photo", photo]]) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
   history.replaceState(null, "", url);
 
   const tabInTitle = activeTab === DEFAULT_TAB ? null : tabLabel(activeTab);
-  const inFront = openGame ? matchLabel(openGame) : selectedClub ?? tabInTitle;
+  const inFront = game ? matchLabel(game) : selectedClub ?? tabInTitle;
   document.title = inFront ? `${SITE_TITLE} - ${inFront}` : SITE_TITLE;
 }
 
@@ -551,6 +637,7 @@ function showClubGames(card) {
     .map((game) => `<li data-ground="${game.groundIndex}" data-game="${game.id}">${shortDate(game.date)} ${game.date.slice(0, 4)} · ${matchLabel(game)} <span class="game-ground">(${venueLine(game)})</span></li>`)
     .join("")}</ul>`;
   items[rowEnd].after(panel);
+  highlightSelectedGame();
 }
 
 clubsPanel.addEventListener("click", (event) => {
@@ -765,14 +852,14 @@ function showPhoto(index) {
   lightboxImage.alt = `${matchLabel(viewing.game)}, photo ${viewing.index + 1} of ${photos.length}`;
   lightboxCaption.textContent = viewing.game.caption + (photos.length > 1 ? ` · ${viewing.index + 1} of ${photos.length}` : "");
   lightbox.classList.toggle("single", photos.length === 1);
+  if (openGame) syncUrlAndTitle();
 }
 
-function openPhotos(game) {
+function openPhotos(game, index = 0) {
   viewing = { game, index: 0 };
-  showPhoto(0);
-  lightbox.showModal();
   openGame = game;
-  syncUrlAndTitle();
+  showPhoto(index);
+  lightbox.showModal();
 }
 
 // Covers every way out of the photos: the close button, the backdrop and Escape.
@@ -856,14 +943,19 @@ if (sharedCard) {
   switchTab(sharedTab);
 }
 
-// Shared link to a game: show the ground and open its photos. Photos open over any tab, so
-// this is last and doesn't care which one is showing. A club in the same link has already
-// flown the map to its grounds, so leave that view alone.
+// Shared link to a game: fly to its ground with the game picked, and open its photos when the
+// link has a ?photo=. Photos open over any tab, so this is last and doesn't care which one is
+// showing. On the Games tab the game's row is brought into the middle of the sidebar, as a
+// game from a while back would be well below the fold (not on phones, as for a club).
 const sharedSlug = shared.get("game")?.toLowerCase();
 const sharedGame = sharedSlug && games.find((game) => gameSlug(game) === sharedSlug);
 if (sharedGame) {
-  if (!sharedCard) flyToGround(sharedGame.groundIndex, sharedGame);
-  if (sharedGame.photos?.length) openPhotos(sharedGame);
+  flyToGround(sharedGame.groundIndex, sharedGame);
+  if (activeTab === DEFAULT_TAB && !matchMedia("(max-width: 760px)").matches) {
+    gamesPanel.querySelector(`.game[data-game="${sharedGame.id}"]`)?.scrollIntoView({ block: "center" });
+  }
+  const sharedPhoto = Number(shared.get("photo"));
+  if (sharedPhoto >= 1 && sharedGame.photos?.length) openPhotos(sharedGame, Math.min(sharedPhoto, sharedGame.photos.length) - 1);
 }
 
 // Leave the address bar describing what's actually on screen, dropping anything that didn't resolve.
