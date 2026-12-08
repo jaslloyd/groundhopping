@@ -146,6 +146,14 @@ body {
   outline: none;
 }
 
+/* The picked game (the one in the address bar), wherever it's listed */
+.game.current,
+.records li.current {
+  background: color-mix(in srgb, var(--pitch) 18%, transparent);
+  box-shadow: inset 3px 0 0 var(--pitch);
+}
+.club-games li.current { color: var(--pitch); font-weight: 600; }
+
 .game-date {
   align-self: start;
   color: var(--muted);
@@ -550,6 +558,29 @@ body {
   padding: 6px 0;
   border-top: 1px solid #e3e8e4;
 }
+.popup-games li { cursor: pointer; }
+/* The popup stays white in dark mode, so fixed colours */
+.popup-games li.current {
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border-top-color: transparent;
+  background: #e2f0e7;
+  box-shadow: inset 3px 0 0 #1f7a4a;
+}
+.popup-games li.current + li { border-top-color: transparent; }
+.share-game {
+  display: none;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1f7a4a;
+  font: 600 13px var(--body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.popup-games li.current .share-game { display: inline; }
 .popup-games .thumb { display: block; width: 64px; height: 48px; }
 .popup-games .thumb.empty { background: #eef2ef; cursor: default; outline: none; }
 .popup-match { line-height: 1.3; }
