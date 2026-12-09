@@ -1173,5 +1173,26 @@ const GROUNDS = [
         ]
       }
     ]
+  },
+  {
+    "name": "Elmdale, Cherry Orchard",
+    "lat": 53.34147,
+    "lon": -6.37355,
+    "games": [
+      {
+        "title": "Cherry Orchard FC vs Castleknock Celtic",
+        "date": "2026-12-09",
+        "score": "3–1",
+        "competition": "LSL Major Sunday",
+        "caption": "Cherry Orchard FC 3–1 Castleknock Celtic – Elmdale, Cherry Orchard, 9 Dec 2026.",
+        "clubs": [
+          "Castleknock Celtic",
+          "Cherry Orchard FC"
+        ],
+        "photos": [
+          "2026-12-09-cherry-orchard-fc-castleknock-celtic-1.jpg"
+        ]
+      }
+    ]
   }
 ];
