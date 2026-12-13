@@ -367,6 +367,20 @@ const GROUNDS = [
           "2026-11-14-glenville-fc-palmerstown-fc-1.jpg",
           "2026-11-14-glenville-fc-palmerstown-fc-2.jpg"
         ]
+      },
+      {
+        "title": "Glenville FC vs Liffey Wanderers",
+        "date": "2026-12-13",
+        "score": "1–1",
+        "competition": "LSL Senior 1A Sunday",
+        "caption": "Glenville FC 1–1 Liffey Wanderers – Palmerstown Community School, 13 Dec 2026.",
+        "clubs": [
+          "Glenville FC",
+          "Liffey Wanderers"
+        ],
+        "photos": [
+          "2026-12-13-glenville-fc-liffey-wanderers-1.jpg"
+        ]
       }
     ]
   },
