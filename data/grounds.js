@@ -371,6 +371,7 @@ const GROUNDS = [
       {
         "title": "Glenville FC vs Liffey Wanderers",
         "date": "2026-12-13",
+        "time": "11:18",
         "score": "1–1",
         "competition": "LSL Senior 1A Sunday",
         "caption": "Glenville FC 1–1 Liffey Wanderers – Palmerstown Community School, 13 Dec 2026.",
@@ -1091,6 +1092,22 @@ const GROUNDS = [
         "photos": [
           "2026-12-06-eagles-fc-lusk-united-afc-1.jpg",
           "2026-12-06-eagles-fc-lusk-united-afc-2.jpg"
+        ]
+      },
+      {
+        "title": "Eagles FC vs Mountview",
+        "date": "2026-12-13",
+        "time": "15:00",
+        "score": "5–2",
+        "competition": "LSL Premier Sunday",
+        "caption": "Eagles FC 5–2 Mountview – St Catherine's Park, Lucan, 13 Dec 2026.",
+        "clubs": [
+          "Eagles FC",
+          "Mountview"
+        ],
+        "photos": [
+          "2026-12-13-eagles-fc-mountview-1.jpg",
+          "2026-12-13-eagles-fc-mountview-2.jpg"
         ]
       }
     ]
