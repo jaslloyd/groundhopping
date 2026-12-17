@@ -10,8 +10,10 @@ const shortDate = (iso) => parseDate(iso).toLocaleDateString("en-IE", { day: "nu
 const monthLabel = (iso) => parseDate(iso).toLocaleDateString("en-IE", { month: "long", year: "numeric" });
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-// "Home vs Away", or "Home 2–2 Away" when the score is known.
-const matchLabel = (game) => (game.score ? game.title.replace(" vs ", ` ${game.score} `) : game.title);
+// "Home vs Away", or "Home 2–2 Away" when the score is known, with "(abandoned)" after a game
+// that never finished.
+const matchLabel = (game) =>
+  (game.score ? game.title.replace(" vs ", ` ${game.score} `) : game.title) + (game.abandoned ? " (abandoned)" : "");
 
 // "Palmerstown Community School · LSL Senior 1A Sunday", or just the ground if the competition isn't known.
 const venueLine = (game) => [game.groundName, game.competition].filter(Boolean).join(" · ");
@@ -39,11 +41,12 @@ const homeClub = (game) => {
 };
 
 // A club's result in a game it played, from its side of the score ("2–1" is home first): "W", "D",
-// "L", or null when there's no score. If the home name in the title doesn't match ("St Pats"),
-// the away name might, and the home side is then the other club.
+// "L", or null when there's no score or the game was abandoned (its score is only where it
+// stopped). If the home name in the title doesn't match ("St Pats"), the away name might, and the
+// home side is then the other club.
 const resultFor = (game, club) => {
   const goals = game.score?.match(/^(\d+)\D+(\d+)$/);
-  if (!goals || !game.clubs?.includes(club)) return null;
+  if (game.abandoned || !goals || !game.clubs?.includes(club)) return null;
   let home = homeClub(game);
   if (!home) {
     const name = game.title.split(" vs ")[1];
@@ -707,9 +710,10 @@ groundsPanel.addEventListener("click", (event) => {
 
 const numbersPanel = document.getElementById("numbers");
 
-// Games with a known score, split into the goals each side got.
+// Games with a known final score, split into the goals each side got. An abandoned game's score
+// is only where it stopped, so it's left out.
 const scoredGames = games
-  .filter((game) => game.score)
+  .filter((game) => game.score && !game.abandoned)
   .map((game) => {
     const [home, away] = game.score.split(/[\u2013-]/).map(Number);
     return { game, home, away };

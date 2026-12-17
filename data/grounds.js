@@ -200,6 +200,7 @@ const GROUNDS = [
         "title": "St Patrick's CY vs UCD",
         "date": "2026-12-16",
         "score": "1–2",
+        "abandoned": true,
         "competition": "LSL Senior 1 Sunday",
         "caption": "St Patrick's CY 1–2 UCD (abandoned) – Ringsend Park, 16 Dec 2026.",
         "clubs": [
