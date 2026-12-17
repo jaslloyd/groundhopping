@@ -1246,5 +1246,27 @@ const GROUNDS = [
         ]
       }
     ]
+  },
+  {
+    "name": "Bernard Curtis Park",
+    "lat": 53.33309,
+    "lon": -6.33562,
+    "games": [
+      {
+        "title": "Inchicore Athletic FC vs Crumlin United FC",
+        "date": "2026-12-17",
+        "score": "1–1",
+        "competition": "LSL Senior Sunday",
+        "caption": "Inchicore Athletic FC 1–1 Crumlin United FC – Bernard Curtis Park, 17 Dec 2026.",
+        "clubs": [
+          "Crumlin United FC",
+          "Inchicore Athletic FC"
+        ],
+        "photos": [
+          "2026-12-17-inchicore-athletic-fc-crumlin-united-fc-1.jpg",
+          "2026-12-17-inchicore-athletic-fc-crumlin-united-fc-2.jpg"
+        ]
+      }
+    ]
   }
 ];
