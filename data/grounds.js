@@ -195,6 +195,26 @@ const GROUNDS = [
           "2026-11-18-liffey-wanderers-arklow-town-fc-1.jpg",
           "2026-11-18-liffey-wanderers-arklow-town-fc-2.jpg"
         ]
+      },
+      {
+        "title": "St Patrick's CY vs UCD",
+        "date": "2026-12-16",
+        "score": "1–2",
+        "competition": "LSL Senior 1 Sunday",
+        "caption": "St Patrick's CY 1–2 UCD (abandoned) – Ringsend Park, 16 Dec 2026.",
+        "clubs": [
+          "St Patrick's CY",
+          "UCD"
+        ],
+        "tags": [
+          "Abandoned",
+          "Ringsend Park"
+        ],
+        "photos": [
+          "2026-12-16-st-patricks-cy-ucd-1.jpg",
+          "2026-12-16-st-patricks-cy-ucd-2.jpg",
+          "2026-12-16-st-patricks-cy-ucd-3.jpg"
+        ]
       }
     ]
   },
